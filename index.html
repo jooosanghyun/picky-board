@@ -127,6 +127,10 @@
   .nt-day.short { background: var(--must); }
   .nt-day.open .nt-n, .nt-day.short .nt-n { color: inherit; }
   .nt-day.closed .nt-n { color: var(--hot); }
+  /* Neighbouring days with the same note share one block: numbers stay in their own columns, one label underneath. */
+  .nt-day.nt-span { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding-top: calc(var(--u) * 24); }
+  .nt-day.nt-span .nt-l { margin: 0; font-size: calc(var(--u) * 20.5); line-height: 1; letter-spacing: 0; }
+  .nt-day.nt-over { background: none; }
   .nt-day.past { opacity: .42; }
   .nt-day.now .nt-n { border-radius: calc(var(--u) * 99); background: var(--ink); color: #fcfaf5; }   /* today */
   /* Closed days: one marker stroke across the neighbouring cells, with a single label. */
@@ -642,10 +646,22 @@
           var band = null, row = w + 2;
           var flush = function () { if (band) html += '<div class="nt-band"' + at(row, band.col, band.n) + '>' + STROKE + '<b>' + esc(band.label) + '</b></div>'; band = null; };
           if (w < NOTICE.weeks - 1) html += '<i class="nt-rule" style="grid-row:' + row + '"></i>';
+          var cells = [];
           for (var c = 0; c < 6; c++) {
-            var d = new Date(t0 + (w * 7 + c) * 864e5), key = d.toISOString().slice(0, 10), it = NOTICE.days[key], mo = d.getUTCMonth() + 1;
-            var num = (month && mo !== month ? mo + '/' : '') + d.getUTCDate(); month = mo;
-            html += '<div class="nt-day' + (it ? ' ' + it.kind : '') + (key < now ? ' past' : key === now ? ' now' : '') + '"' + at(row, c + 1) + '><span class="nt-n">' + num + '</span>' +
+            var d = new Date(t0 + (w * 7 + c) * 864e5), key = d.toISOString().slice(0, 10), mo = d.getUTCMonth() + 1;
+            cells.push({ key: key, it: NOTICE.days[key], num: (month && mo !== month ? mo + '/' : '') + d.getUTCDate() }); month = mo;
+          }
+          var when = function (k) { return k < now ? ' past' : k === now ? ' now' : ''; };
+          for (c = 0; c < 6; c++) {
+            var q = cells[c], it = q.it, n = 1;
+            if (it && it.kind !== 'closed') while (c + n < 6 && cells[c + n].it && cells[c + n].it.kind === it.kind && cells[c + n].it.label === it.label) n++;
+            if (n > 1) {   // same note on neighbouring days: one shared block
+              flush();
+              html += '<div class="nt-day nt-span ' + it.kind + (cells[c + n - 1].key < now ? ' past' : '') + '"' + at(row, c + 1, n) + '><span class="nt-l">' + esc(it.label) + '</span></div>';
+              for (var k = 0; k < n; k++) html += '<div class="nt-day nt-over ' + it.kind + when(cells[c + k].key) + '"' + at(row, c + k + 1) + '><span class="nt-n">' + cells[c + k].num + '</span></div>';
+              c += n - 1; continue;
+            }
+            html += '<div class="nt-day' + (it ? ' ' + it.kind : '') + when(q.key) + '"' + at(row, c + 1) + '><span class="nt-n">' + q.num + '</span>' +
                     (it && it.kind !== 'closed' ? '<span class="nt-l">' + esc(it.label).replace(/\s*~\s*/, '~<br>').replace(' ', '<br>') + '</span>' : '') + '</div>';
             if (it && it.kind === 'closed') { if (band && band.label === it.label) band.n++; else { flush(); band = { col: c + 1, n: 1, label: it.label }; } } else flush();
           }
