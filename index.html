@@ -95,8 +95,10 @@
   body.idle { cursor: none; }
   /* NOTICE START: calendar notice pinned on the photo panel, above every slide (?notice=off hides it).
      All sizes use --u = 1/1000 of the frame height, so 1080p and 4K look identical. Content comes from NOTICE in the script. */
+  /* Gowun Dodum, subset to the characters listed at NOTICE below; ascent/descent centre it on its line. It has one light weight, so -webkit-text-stroke below thickens it. */
+  @font-face { font-family: 'Notice Gowun'; src: url('fonts/GowunDodum-notice.woff2') format('woff2'); font-weight: 400; font-display: block; ascent-override: 89%; descent-override: 11%; line-gap-override: 0%; }
   #notice { --u: calc(var(--fh) / 1000); --ink: #531d0e; --hot: #e4572e; --must: #f4b942; --olive: #6b7a3a;
-    position: absolute; left: calc(var(--u) * 22); top: calc(var(--u) * 43); z-index: 3; pointer-events: none; font-family: 'Jua', Pretendard, sans-serif; color: var(--ink);
+    position: absolute; left: calc(var(--u) * 22); top: calc(var(--u) * 43); z-index: 3; pointer-events: none; font-family: 'Notice Gowun', Pretendard, sans-serif; font-variant-numeric: lining-nums; color: var(--ink);
     font-synthesis: none; -webkit-font-smoothing: antialiased; }
   #notice[hidden] { display: none; }
   /* The whole card (paper + pin) rocks around its pin; drop-shadow follows the paper's real outline. */
@@ -110,29 +112,31 @@
     -webkit-mask: var(--holes); mask: var(--holes); }
   .nt-paper::before { content: ''; position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: calc(var(--u) * 90); }
-  .nt-title { position: relative; margin: 0; text-align: center; font-size: calc(var(--u) * 33); line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+  .nt-title { position: relative; margin: 0; text-align: center; font-size: calc(var(--u) * 32); line-height: calc(var(--u) * 33); white-space: nowrap; }
   .nt-title svg { display: block; width: calc(var(--u) * 178); height: calc(var(--u) * 8); margin: calc(var(--u) * 4) auto calc(var(--u) * 8); color: var(--hot); opacity: .85; }
   .nt-cal { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: calc(var(--u) * 23); grid-auto-rows: calc(var(--u) * 74); row-gap: calc(var(--u) * 3.5); }
   .nt-bar { grid-area: 1 / 1 / 2 / -1; background: var(--ink); border-radius: calc(var(--u) * 6); }
-  .nt-wd { grid-row: 1; text-align: center; font-size: calc(var(--u) * 16); line-height: calc(var(--u) * 24.5); color: #fcfaf5; }
+  .nt-wd { grid-row: 1; text-align: center; font-size: calc(var(--u) * 16); line-height: calc(var(--u) * 23); color: #fcfaf5; }
   .nt-rule { grid-column: 1 / -1; align-self: end; height: calc(var(--u) * 1.2); margin-bottom: calc(var(--u) * -2.6); background: rgba(83, 29, 14, .18); }
   .nt-day { position: relative; margin: calc(var(--u) * .5) calc(var(--u) * 1.5); border-radius: calc(var(--u) * 8); text-align: center; }
-  .nt-n { display: block; width: max-content; min-width: calc(var(--u) * 23); height: calc(var(--u) * 23); box-sizing: border-box; margin: calc(var(--u) * 2) auto 0; padding: 0 calc(var(--u) * 3); font-size: calc(var(--u) * 18); line-height: calc(var(--u) * 24.5); color: rgba(83, 29, 14, .42); }
-  .nt-l { display: block; font-size: calc(var(--u) * 19); line-height: calc(var(--u) * 21.5); letter-spacing: 0; white-space: nowrap; margin-top: calc(var(--u) * 1.5); }
+  .nt-n { display: block; width: max-content; min-width: calc(var(--u) * 23); height: calc(var(--u) * 23); box-sizing: border-box; margin: calc(var(--u) * 2) auto 0; padding: 0 calc(var(--u) * 3); font-size: calc(var(--u) * 18.5); line-height: calc(var(--u) * 23); color: rgba(83, 29, 14, .42); }
+  .nt-l { display: block; font-size: calc(var(--u) * 18.5); line-height: calc(var(--u) * 21.5); letter-spacing: 0; white-space: nowrap; margin-top: calc(var(--u) * 1.5); }
   .nt-day.open { background: rgba(107, 122, 58, .20); color: #4d5926; }
   .nt-day.short { background: var(--must); }
   .nt-day.open .nt-n, .nt-day.short .nt-n { color: inherit; }
   .nt-day.closed .nt-n { color: var(--hot); }
   /* Neighbouring days with the same note share one block: numbers stay in their own columns, one label underneath. */
   .nt-day.nt-span { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding-top: calc(var(--u) * 24); }
-  .nt-day.nt-span .nt-l { margin: 0; font-size: calc(var(--u) * 20.5); line-height: 1; letter-spacing: 0; }
+  .nt-day.nt-span .nt-l { margin: 0; font-size: calc(var(--u) * 21); line-height: 1; letter-spacing: 0; }
   .nt-day.nt-over { background: none; }
   .nt-day.past { opacity: .42; }
   .nt-day.now .nt-n { border-radius: calc(var(--u) * 99); background: var(--ink); color: #fcfaf5; }   /* today */
   /* Closed days: one marker stroke across the neighbouring cells, with a single label. */
-  .nt-band { position: relative; align-self: end; height: calc(var(--u) * 48); margin: 0 calc(var(--u) * 1) calc(var(--u) * 1); color: #fff8ee; text-align: center; font-size: calc(var(--u) * 33); line-height: calc(var(--u) * 51.5); letter-spacing: .28em; text-indent: .28em; }
+  .nt-band { position: relative; align-self: end; height: calc(var(--u) * 48); margin: 0 calc(var(--u) * 1) calc(var(--u) * 1); color: #fff8ee; text-align: center; font-size: calc(var(--u) * 33); line-height: calc(var(--u) * 48); letter-spacing: .26em; text-indent: .26em; }
   .nt-band svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--hot); }
   .nt-band b { position: relative; font-weight: 400; }
+  .nt-wd, .nt-n, .nt-l { -webkit-text-stroke: .045em currentColor; }
+  .nt-title, .nt-span .nt-l, .nt-band { -webkit-text-stroke: .055em currentColor; }
   .nt-pin { position: absolute; left: 50%; top: calc(var(--u) * -1); width: calc(var(--u) * 30); height: calc(var(--u) * 30); transform: translateX(-50%); overflow: visible; }
   @media (prefers-reduced-motion: reduce) { .nt { animation: none } }
   /* NOTICE END */
@@ -175,6 +179,8 @@
     <div id="left">
       <img id="photo" src="photo.jpg?v=11" alt="">
       <div class="slides" id="slides" aria-hidden="true">
+        <!-- Decaf launch photo: to replace it, overwrite slides/decaf.jpg (2311 x 2160) and raise ?v= -->
+        <img class="slide" src="slides/decaf.jpg?v=1" alt="">
         <video class="slide" src="slides/espresso.mp4?v=2" muted playsinline preload="auto" data-dur="8200"></video>
         <img class="slide" src="slides/07.jpg?v=1" alt="">
         <img class="slide" src="slides/05.jpg" alt="">
@@ -580,6 +586,9 @@
   // NOTICE START: the calendar notice on the photo panel. Edit NOTICE only.
   // from = the Monday of the first week; weeks = number of rows (Mon-Sat, closed Sundays are left out); until = last day to show the card (this device's date).
   // days: kind 'open' (olive) / 'short' (mustard) / 'closed' (orange band; neighbouring closed days join into one). A label breaks into two lines at a space or after ~.
+  // Font: fonts/GowunDodum-notice.woff2 holds only digits, A-Z a-z, common punctuation and these syllables:
+  //   감공금까내년단마말목무부분상수시안업연영오월일임전정지초축터토픈화후휴
+  // Any other character falls back to Pretendard, so re-subset the font when new wording needs more.
   (function () {
     var NOTICE = {
       title: '연말 영업 안내', from: '2026-12-21', weeks: 2, until: '2027-01-02',
