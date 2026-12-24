@@ -85,39 +85,48 @@
     padding: 6px 12px; border-radius: 999px; transition: opacity .6s; white-space: nowrap; }
   .hint.hidden { opacity: 0; pointer-events: none; }
   body.idle { cursor: none; }
-  /* NOTICE START: holiday-hours letter board on the photo panel, above every slide (?notice=off hides it).
+  /* NOTICE START: calendar notice pinned on the photo panel, above every slide (?notice=off hides it).
      All sizes use --u = 1/1000 of the frame height, so 1080p and 4K look identical. Content comes from NOTICE in the script. */
-  @font-face { font-family: 'Bebas Neue'; src: url('fonts/BebasNeue-Regular.woff2') format('woff2'); font-display: block; }
-  #notice { --u: calc(var(--fh) / 1000); position: absolute; left: calc(var(--u) * 22); top: calc(var(--u) * 43); z-index: 3; pointer-events: none;
+  #notice { --u: calc(var(--fh) / 1000); --ink: #531d0e; --hot: #e4572e; --must: #f4b942; --olive: #6b7a3a;
+    position: absolute; left: calc(var(--u) * 22); top: calc(var(--u) * 43); z-index: 3; pointer-events: none; font-family: 'Jua', Pretendard, sans-serif; color: var(--ink);
     font-synthesis: none; -webkit-font-smoothing: antialiased; }
   #notice[hidden] { display: none; }
-  /* Shared layout: title, one calm line, weekdays, then rows of "date above, message below". Every message sits in the same 41u slot. */
-  .nt { position: relative; box-sizing: border-box; width: calc(var(--u) * 388); line-height: 1; white-space: nowrap; text-align: center;
-    box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 3) rgba(30, 16, 8, .32), 0 calc(var(--u) * 7) calc(var(--u) * 18) rgba(30, 16, 8, .28); }
-  .nt p { margin: 0; }
-  .nt-sub, .nt-ko { font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-weight: 600; }
-  .nt-sub { font-size: calc(var(--u) * 15); }
-  .nt-cal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: calc(var(--u) * 16); grid-auto-rows: calc(var(--u) * 65); row-gap: calc(var(--u) * 7); }
-  .nt-wd { grid-row: 1; font-size: calc(var(--u) * 16); letter-spacing: .1em; text-indent: .1em; }
-  .nt-n { font-size: calc(var(--u) * 20); }
-  .nt-n.idle { opacity: .28; }
-  .nt-l { align-self: end; height: calc(var(--u) * 41); display: flex; align-items: center; justify-content: center; border-radius: calc(var(--u) * 3); }
-  .nt-l.closed { margin-left: calc(var(--u) * 3); }
-  .nt-l b { font-weight: 400; }
-  .nt-l .nt-ko { font-size: calc(var(--u) * 20); font-weight: 700; margin-left: calc(var(--u) * 9); }
-  .nt .past { opacity: .4; }
-  /* Look: charcoal felt in a slim oak frame, cream letters, sage for the short hours. */
-  .nt { height: calc(var(--u) * 268); border: calc(var(--u) * 8) solid; border-color: #bf9166 #b08257 #ad7e53 #b98a5e; border-radius: calc(var(--u) * 2); color: #f6f1e6; font-family: 'Bebas Neue', Pretendard, sans-serif;
-    background: repeating-linear-gradient(#272625 0 calc(var(--u) * 4.4), #201f1e calc(var(--u) * 4.7) calc(var(--u) * 5.3), #272625 calc(var(--u) * 5.6)) padding-box; }
-  .nt .nt-title { padding-top: calc(var(--u) * 13); font-size: calc(var(--u) * 47); line-height: .8; letter-spacing: .07em; text-indent: .07em; }
-  .nt .nt-sub { margin-top: calc(var(--u) * 5); opacity: .7; }
-  .nt .nt-cal { margin: calc(var(--u) * 12) calc(var(--u) * 16) 0; }
-  .nt .nt-wd { opacity: .55; }
-  .nt .open { font-size: calc(var(--u) * 24); letter-spacing: .04em; text-indent: .04em; }
-  .nt .short { color: #bccbaa; font-size: calc(var(--u) * 32); letter-spacing: .04em; text-indent: .04em; }
-  .nt .closed { background: #f6f1e6; color: #272625; border-radius: calc(var(--u) * 1.5); }
-  .nt .closed b { font-size: calc(var(--u) * 44); letter-spacing: .1em; }
-  .nt .nt-l b { transform: translateY(.045em); }
+  /* The whole card (paper + pin) rocks around its pin; drop-shadow follows the paper's real outline. */
+  .nt { position: relative; width: calc(var(--u) * 388); transform-origin: 50% calc(var(--u) * 14); transform: rotate(-1.3deg); will-change: transform; animation: ntFlutter 7s ease-in-out infinite; }
+  @keyframes ntFlutter { 0%, 100% { transform: rotate(-1.9deg) } 50% { transform: rotate(-.7deg) } }
+  .nt-shadow { filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 1.5) rgba(45, 22, 8, .30)) drop-shadow(0 calc(var(--u) * 7) calc(var(--u) * 9) rgba(45, 22, 8, .26)); }
+  .nt-paper { position: relative; box-sizing: border-box; padding: calc(var(--u) * 31) calc(var(--u) * 12) calc(var(--u) * 11);
+    background: radial-gradient(110% 70% at 25% 15%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%), linear-gradient(176deg, #fdfaf2 0%, #faf4e6 70%, #f5ecd8 100%);
+    /* perforation: a row of half-holes along the top edge (mask = holes strip + solid body) */
+    --holes: radial-gradient(circle at 50% 0, transparent calc(var(--u) * 3.4), #000 calc(var(--u) * 4.2)) top left / calc(var(--u) * 12.933) calc(var(--u) * 7) repeat-x, linear-gradient(#000, #000) bottom / 100% calc(100% - var(--u) * 6.9) no-repeat;
+    -webkit-mask: var(--holes); mask: var(--holes); }
+  .nt-paper::before { content: ''; position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: calc(var(--u) * 90); }
+  .nt-title { position: relative; margin: 0; text-align: center; font-size: calc(var(--u) * 33); line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+  .nt-title svg { display: block; width: calc(var(--u) * 178); height: calc(var(--u) * 8); margin: calc(var(--u) * 4) auto calc(var(--u) * 8); color: var(--hot); opacity: .85; }
+  .nt-cal { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: calc(var(--u) * 23); grid-auto-rows: calc(var(--u) * 74); row-gap: calc(var(--u) * 3.5); }
+  .nt-bar { grid-area: 1 / 1 / 2 / -1; background: var(--ink); border-radius: calc(var(--u) * 6); }
+  .nt-wd { grid-row: 1; text-align: center; font-size: calc(var(--u) * 16); line-height: calc(var(--u) * 24.5); color: #fcfaf5; }
+  .nt-rule { grid-column: 1 / -1; align-self: end; height: calc(var(--u) * 1.2); margin-bottom: calc(var(--u) * -2.6); background: rgba(83, 29, 14, .18); }
+  .nt-day { position: relative; margin: calc(var(--u) * .5) calc(var(--u) * 1.5); border-radius: calc(var(--u) * 8); text-align: center; }
+  .nt-n { display: block; width: max-content; min-width: calc(var(--u) * 23); height: calc(var(--u) * 23); box-sizing: border-box; margin: calc(var(--u) * 2) auto 0; padding: 0 calc(var(--u) * 3); font-size: calc(var(--u) * 18); line-height: calc(var(--u) * 24.5); color: rgba(83, 29, 14, .42); }
+  .nt-l { display: block; font-size: calc(var(--u) * 19); line-height: calc(var(--u) * 21.5); letter-spacing: 0; white-space: nowrap; margin-top: calc(var(--u) * 1.5); }
+  .nt-day.open { background: rgba(107, 122, 58, .20); color: #4d5926; }
+  .nt-day.short { background: var(--must); }
+  .nt-day.open .nt-n, .nt-day.short .nt-n { color: inherit; }
+  .nt-day.closed .nt-n { color: var(--hot); }
+  /* Neighbouring days with the same note share one block: numbers stay in their own columns, one label underneath. */
+  .nt-day.nt-span { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding-top: calc(var(--u) * 24); }
+  .nt-day.nt-span .nt-l { margin: 0; font-size: calc(var(--u) * 20.5); line-height: 1; letter-spacing: 0; }
+  .nt-day.nt-over { background: none; }
+  .nt-day.past { opacity: .42; }
+  .nt-day.now .nt-n { border-radius: calc(var(--u) * 99); background: var(--ink); color: #fcfaf5; }   /* today */
+  /* Closed days: one marker stroke across the neighbouring cells, with a single label. */
+  .nt-band { position: relative; align-self: end; height: calc(var(--u) * 48); margin: 0 calc(var(--u) * 1) calc(var(--u) * 1); color: #fff8ee; text-align: center; font-size: calc(var(--u) * 33); line-height: calc(var(--u) * 51.5); letter-spacing: .28em; text-indent: .28em; }
+  .nt-band svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--hot); }
+  .nt-band b { position: relative; font-weight: 400; }
+  .nt-pin { position: absolute; left: 50%; top: calc(var(--u) * -1); width: calc(var(--u) * 30); height: calc(var(--u) * 30); transform: translateX(-50%); overflow: visible; }
+  @media (prefers-reduced-motion: reduce) { .nt { animation: none } }
   /* NOTICE END */
   /* XMAS START: seasonal decoration layer (string lights, trees, Santa sleigh, snow). Delete every XMAS START/END block to remove it. */
   /* One frame-sized layer above the photo/menu panels; nothing in it takes clicks. Sizes are % of the frame. */
@@ -558,64 +567,73 @@
     }
     start();
   })();
-  // NOTICE START: the holiday-hours sign on the photo panel. Edit NOTICE only.
-  // from = the Monday of the first week; weeks = number of rows (Mon-Sat, closed Sundays are left out); until = last day to show the sign (this device's date).
-  // days: 'open' / 'closed' / opening hours as 'H:MM~H:MM' (24h; shown as 9AM–2PM). Neighbouring days with the same value share one message; days left out stay faint.
-  // text: what each kind says (en = big lettering, ko = small Korean helper; leave ko out for none).
+  // NOTICE START: the calendar notice on the photo panel. Edit NOTICE only.
+  // from = the Monday of the first week; weeks = number of rows (Mon-Sat, closed Sundays are left out); until = last day to show the card (this device's date).
+  // days: kind 'open' (olive) / 'short' (mustard) / 'closed' (orange band; neighbouring closed days join into one). A label breaks into two lines at a space or after ~.
   (function () {
     var NOTICE = {
-      title: 'HOLIDAY HOURS', ko: '연말 영업 안내', from: '2026-12-21', weeks: 2, until: '2027-01-02',
-      weekdays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
-      months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
-      text: { open: { en: 'OPEN' }, closed: { en: 'CLOSED', ko: '휴무' } },
+      title: '연말 영업 안내', from: '2026-12-21', weeks: 2, until: '2027-01-02',
       days: {
-        '2026-12-24': 'open',
-        '2026-12-25': '9:00~14:00',
-        '2026-12-26': '9:00~14:00',
-        '2026-12-29': 'open',
-        '2026-12-30': 'closed',
-        '2026-12-31': 'closed',
-        '2027-01-01': 'closed',
-        '2027-01-02': 'closed'
+        '2026-12-24': { label: '정상 영업', kind: 'open' },
+        '2026-12-25': { label: '9:00~14:00', kind: 'short' },
+        '2026-12-26': { label: '9:00~14:00', kind: 'short' },
+        '2026-12-29': { label: '정상 영업', kind: 'open' },
+        '2026-12-30': { label: '휴무', kind: 'closed' },
+        '2026-12-31': { label: '휴무', kind: 'closed' },
+        '2027-01-01': { label: '휴무', kind: 'closed' },
+        '2027-01-02': { label: '휴무', kind: 'closed' }
       }
     };
     var root = document.getElementById('notice');
     if (/[?&]notice=off\b/i.test(location.search)) return;
+    var SQUIGGLE = '<svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7 C13 1 21 1 31 6 S49 11 59 6 S77 1 87 6 S105 11 117 5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+    var PIN = '<svg class="nt-pin" viewBox="-15 -15 30 30" aria-hidden="true"><ellipse cx="2.5" cy="4" rx="10" ry="8.5" fill="rgba(45,22,8,.28)"/>' +
+              '<circle r="10.5" fill="#e4572e" stroke="#531d0e" stroke-width="2.4"/><circle r="5.2" cx="0.6" cy="0.8" fill="#c8431f" opacity=".55"/>' +
+              '<ellipse cx="-3.6" cy="-4" rx="3.4" ry="2.3" fill="#fff4e6" opacity=".9" transform="rotate(-35 -3.6 -4)"/></svg>';
+    var STROKE = '<svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M9 9 C60 3 118 7 180 4 S318 6 391 3 C397 11 392 17 398 25 C394 33 399 43 395 52 C399 60 393 68 389 75 C322 79 262 74 196 77 S70 74 12 78 C5 70 9 62 3 54 C7 45 1 36 5 27 C2 19 7 14 9 9 Z"/></svg>';
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function at(row, col, span) { return ' style="grid-area:' + row + '/' + col + '/auto/span ' + (span || 1) + '"'; }
-    function ampm(t) { var p = t.trim().split(':'), h = +p[0]; return (h % 12 || 12) + (+p[1] ? ':' + p[1] : '') + (h % 24 < 12 ? 'AM' : 'PM'); }
-    function md(key) { return NOTICE.months[+key.slice(5, 7) - 1] + ' ' + +key.slice(8); }   // '2026-12-21' -> 'DEC 21'
     var shown = '';
     function render() {
       var now = today(), html = '';
       if (now <= NOTICE.until) {
-        var t0 = Date.parse(NOTICE.from + 'T00:00:00Z'), month = NOTICE.from.slice(5, 7);
-        html = '<div class="nt"><div class="nt-head"><p class="nt-title">' + esc(NOTICE.title) + '</p><p class="nt-sub">' + esc(NOTICE.ko) + ' &nbsp;' + md(NOTICE.from) + ' – ' + md(NOTICE.until) + '</p></div><div class="nt-cal">' +
-               NOTICE.weekdays.map(function (w, i) { return '<span class="nt-wd"' + at(1, i + 1) + '>' + w + '</span>'; }).join('');
+        var t0 = Date.parse(NOTICE.from + 'T00:00:00Z'), month = 0;
+        html = '<div class="nt"><div class="nt-shadow"><div class="nt-paper"><p class="nt-title">' + esc(NOTICE.title) + SQUIGGLE + '</p><div class="nt-cal"><i class="nt-bar"></i>' +
+               '월화수목금토'.split('').map(function (w, i) { return '<span class="nt-wd"' + at(1, i + 1) + '>' + w + '</span>'; }).join('');
         for (var w = 0; w < NOTICE.weeks; w++) {
-          var keys = [], c, n;
+          var band = null, row = w + 2;
+          var flush = function () { if (band) html += '<div class="nt-band"' + at(row, band.col, band.n) + '>' + STROKE + '<b>' + esc(band.label) + '</b></div>'; band = null; };
+          if (w < NOTICE.weeks - 1) html += '<i class="nt-rule" style="grid-row:' + row + '"></i>';
+          var cells = [];
+          for (var c = 0; c < 6; c++) {
+            var d = new Date(t0 + (w * 7 + c) * 864e5), key = d.toISOString().slice(0, 10), mo = d.getUTCMonth() + 1;
+            cells.push({ key: key, it: NOTICE.days[key], num: (month && mo !== month ? mo + '/' : '') + d.getUTCDate() }); month = mo;
+          }
+          var when = function (k) { return k < now ? ' past' : k === now ? ' now' : ''; };
           for (c = 0; c < 6; c++) {
-            var key = new Date(t0 + (w * 7 + c) * 864e5).toISOString().slice(0, 10), v = NOTICE.days[key], turn = key.slice(5, 7) !== month;
-            keys.push(key); month = key.slice(5, 7);
-            html += '<span class="nt-n' + (!v ? ' idle' : key < now ? ' past' : '') + '"' + at(w + 2, c + 1) + '>' + (turn ? md(key) : +key.slice(8)) + '</span>';   // the month is named where it changes
+            var q = cells[c], it = q.it, n = 1;
+            if (it && it.kind !== 'closed') while (c + n < 6 && cells[c + n].it && cells[c + n].it.kind === it.kind && cells[c + n].it.label === it.label) n++;
+            if (n > 1) {   // same note on neighbouring days: one shared block
+              flush();
+              html += '<div class="nt-day nt-span ' + it.kind + (cells[c + n - 1].key < now ? ' past' : '') + '"' + at(row, c + 1, n) + '><span class="nt-l">' + esc(it.label) + '</span></div>';
+              for (var k = 0; k < n; k++) html += '<div class="nt-day nt-over ' + it.kind + when(cells[c + k].key) + '"' + at(row, c + k + 1) + '><span class="nt-n">' + cells[c + k].num + '</span></div>';
+              c += n - 1; continue;
+            }
+            html += '<div class="nt-day' + (it ? ' ' + it.kind : '') + when(q.key) + '"' + at(row, c + 1) + '><span class="nt-n">' + q.num + '</span>' +
+                    (it && it.kind !== 'closed' ? '<span class="nt-l">' + esc(it.label).replace(/\s*~\s*/, '~<br>').replace(' ', '<br>') + '</span>' : '') + '</div>';
+            if (it && it.kind === 'closed') { if (band && band.label === it.label) band.n++; else { flush(); band = { col: c + 1, n: 1, label: it.label }; } } else flush();
           }
-          for (c = 0; c < 6; c += n) {   // one message per run of equal days
-            v = NOTICE.days[keys[c]]; n = 1;
-            if (!v) continue;
-            while (c + n < 6 && NOTICE.days[keys[c + n]] === v) n++;
-            var t = NOTICE.text[v] || { en: v.split('~').map(ampm).join('–') };
-            html += '<div class="nt-l ' + (NOTICE.text[v] ? v : 'short') + (keys[c + n - 1] < now ? ' past' : '') + '"' + at(w + 2, c + 1, n) + '><b>' + esc(t.en) + '</b>' + (t.ko ? '<span class="nt-ko">' + esc(t.ko) + '</span>' : '') + '</div>';
-          }
+          flush();
         }
-        html += '</div></div>';
+        html += '</div></div></div>' + PIN + '</div>';
       }
       if (html === shown) return;
       shown = html; root.innerHTML = html; root.hidden = !html;
     }
     render();
-    setInterval(render, 10 * 60 * 1000);   // re-check the date now and then, so past days fade and the sign expires without a reload
+    setInterval(render, 10 * 60 * 1000);   // re-check the date now and then, so "today" moves and the card expires without a reload
   })();
   // NOTICE END
   // XMAS START: seasonal decoration layer. Lights + trees are built here; sleigh + snow + sparkles share one rAF loop on #xmSnow.
