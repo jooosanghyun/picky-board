@@ -71,6 +71,14 @@
   @keyframes wiggle {                      /* continuous gentle rocking around the -6deg resting tilt */
     0%, 100% { transform: translateY(-50%) rotate(-10deg); }
     50% { transform: translateY(-50%) rotate(-2deg); } }
+  /* Extras under the bottom rule (two centred lines): amounts that add cost in orange-red, the take-out discount in olive. Sizes follow the board height. */
+  .extras { position: absolute; left: 0; right: 0; top: 92.546%; margin: 0; pointer-events: none; text-align: center; white-space: nowrap;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif; font-weight: 600;
+    font-size: calc(var(--fh) * 70 / 4320); line-height: calc(var(--fh) * 104 / 4320); color: #531d0e; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+  .extras span { display: block; }
+  .extras b { font-weight: 800; color: #e4572e; }
+  .extras b.off { color: #6b7a3a; }
+  .extras i { font-style: normal; margin: 0 .55em; }
   /* Salt-bread box: only the brown fill rocks; its text sprite sits still on top. */
   .bbox-fill { transform-origin: 50% 50%; animation: boxsway 3.2s ease-in-out infinite; will-change: transform; }
   @keyframes boxsway { 0%, 100% { transform: rotate(-1deg) translateX(-0.2%) } 50% { transform: rotate(1deg) translateX(0.2%) } }
@@ -178,7 +186,7 @@
       <!-- NOTICE END -->
     </div>
     <div id="right">
-      <img id="menu" src="menu.jpg?v=21" alt="">
+      <img id="menu" src="menu.jpg?v=22" alt="">
       <!-- Salt-bread box: brown fill sways, cream text/bread stays still. Fractions of the menu panel (2x sprites, box bbox + 40 px). -->
       <img class="ov bbox-fill" src="assets/bread-box-fill.png?v=3" alt="" aria-hidden="true" style="left:50.4905%;top:70.0000%;width:44.0811%;height:20.0000%">
       <img class="ov bbox-text" src="assets/bread-box-text.png?v=4" alt="" aria-hidden="true" style="left:50.4905%;top:70.0000%;width:44.0811%;height:20.0000%">
@@ -191,6 +199,8 @@
       <!-- NEW (BEVERAGE 수제 밀크티 (hot / iced)): 22 px right of the row's text ink (x 883), centred on its Hangul ink (y 3641..3699), same spacing as the Pick! stickers. -->
       <p class="pick new" aria-hidden="true" style="left:29.595%;top:84.954%">NEW</p>
       <p class="pick" aria-hidden="true" style="left:74.26%;top:62.292%">Pick!</p>
+      <!-- Extras under the bottom rule: edit the wording here (it is no longer part of menu.jpg). -->
+      <p class="extras"><span>add shot <b>+500</b><i>·</i>decaf <b>+500</b></span><span>take out <b class="off">-500</b></span></p>
     </div>
     <!-- XMAS START: seasonal decoration layer (lights + trees built in JS, sleigh drawn below). Delete every XMAS START/END block to remove. -->
     <div id="xmas" aria-hidden="true">
