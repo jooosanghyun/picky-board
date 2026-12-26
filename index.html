@@ -148,6 +148,21 @@
   @keyframes tagRock { 0%, 100% { transform: rotate(-5.5deg) } 50% { transform: rotate(-2.5deg) } }
   @media (prefers-reduced-motion: reduce) { .slide-tag { transition: none } .slide-tag b { animation: none } }
   /* DECAF LABEL END */
+  /* DECO START: small ambient touches (rolling salt bread, a snow flurry now and then, a peeking bread, header doodles).
+     Built and timed in the DECO script block; nothing runs between appearances. --u = 1/1000 of the frame height. Delete both DECO blocks to remove. */
+  .dc { --u: calc(var(--fh) / 1000); position: absolute; pointer-events: none; }
+  .dc svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .dc-photo { inset: 0; overflow: hidden; z-index: 2; }              /* over the photos, under the notice card, clipped by the menu panel */
+  .slide-tag { z-index: 3; }                                         /* the launch label stays above the snow */
+  .dc-photo > * { position: absolute; left: 0; top: 0; will-change: transform; }
+  .dc-shadow { background: radial-gradient(closest-side, rgba(45, 22, 8, .42), rgba(45, 22, 8, 0)); }
+  .dc-flake { border-radius: 50%; background: radial-gradient(closest-side, #fff 0 35%, rgba(255, 255, 255, .7) 60%, rgba(255, 255, 255, 0)); }
+  .dc-peek { left: 70.1%; top: 73%; width: calc(var(--u) * 90); height: calc(var(--u) * 60); visibility: hidden; }
+  .dc-doodle { visibility: hidden; color: #531d0e; }
+  .dc-doodle path { fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
+  .dc-left { left: 4.2%; top: 18.6%; width: calc(var(--u) * 118); height: calc(var(--u) * 150); }
+  .dc-right { left: 81.6%; top: 18.6%; width: calc(var(--u) * 100); height: calc(var(--u) * 150); }
+  /* DECO END */
   @media (prefers-reduced-motion: reduce) {
     .hint { transition: none } .frame .slide { transition-duration: 0s } .frame .slide.on { animation: none }
     #steam, .price { transition: none }
@@ -544,6 +559,120 @@
     setInterval(render, 10 * 60 * 1000);   // re-check the date now and then, so "today" moves and the card expires without a reload
   })();
   // NOTICE END
+  // DECO START: small ambient touches. Edit DECO only: set on: false to switch one off; times are in seconds, [min, max].
+  // Preview: ?deco=off, ?deco=roll,snow,peek,doodle (only these), &now (first round starts right away). In the console: deco.roll(1), deco.roll(-1, true), deco.snow(), deco.peek(), deco.doodle().
+  window.deco = (function () {
+    var DECO = {
+      roll:   { on: true, first: 15, every: [40, 60], dur: [8.5, 11], pair: 0.3 },    // salt bread rolling along the bottom of the photo; pair = chance of two in a row
+      snow:   { on: true, first: 70, every: [180, 300], dur: [22, 30], months: [12, 1, 2] },   // light flurry over the photo, these months only
+      peek:   { on: true, first: 32, every: [45, 75] },                               // a bread peeking out from behind the salt-bread box
+      doodle: { on: true, first: 7, hold: 30, gap: 10 }                               // line drawings either side of the PICKY / MENU lettering
+    };
+    var left = document.getElementById('left'), right = document.getElementById('right'), api = {};
+    var arg = (/[?&]deco=([^&]*)/.exec(location.search) || [])[1], quick = /[?&]now\b/.test(location.search);
+    if (arg) Object.keys(DECO).forEach(function (k) { DECO[k].on = DECO[k].on && arg.split(',').indexOf(k) >= 0; });
+    if (!document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return api;
+    var INK = '#531d0e', DOUGH = '#fbebcb';
+    var BODY = 'M9 61 C4 47 15 31 34 20 C53 8 79 4 96 15 C112 25 119 40 112 50 C104 60 85 63 65 67 C45 71 23 76 14 72 C10 70 10 66 9 61 Z';
+    var RIDGES = 'M25 27 C33 38 39 54 41 71 M46 14 C56 27 60 46 62 67 M79 9 C91 22 95 42 95 57';
+    function bread(face) {   // original drawing, same family as the bread in the salt-bread box
+      return '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="' + BODY + '" fill="' + DOUGH + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="' + RIDGES + '" fill="none" stroke="' + INK + '" stroke-width="4.4" stroke-linecap="round"/>' +
+        '<g fill="' + INK + '">' + (face ? '<path d="M60 15 l4 -1.5 1 3 -3.5 1.5z M69 19 l3.5 1 -1.5 3 -3 -1z M71 11 l4 .5 -.5 3 -3.5 -.5z"/><ellipse cx="68.5" cy="33" rx="3" ry="4"/><ellipse cx="82" cy="31.5" rx="3" ry="4"/><path d="M72.5 40 q3.5 3.5 6.5 -.8" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>'
+          : '<path d="M60 17 l5 -2 1 4 -4 1.5z M70 24 l4.5 1 -2 4 -3.5 -1.5z M72 13 l5 .5 -1 4 -4 -1z M64 29 l4 -1 .5 4 -4 .5z M80 22 l3 -1.5 1.5 4 -3.5 1z"/>') + '</g></svg>';
+    }
+    function rnd(a) { return a[0] + Math.random() * (a[1] - a[0]); }
+    function add(parent, cls, html, before) { var e = document.createElement('div'); e.className = cls; e.setAttribute('aria-hidden', 'true'); e.innerHTML = html || ''; parent.insertBefore(e, before || null); return e; }
+    function U() { return left.clientHeight / 1000; }
+    function box(e, w, h) { e.style.width = w + 'px'; e.style.height = h + 'px'; return e; }
+    function gone(e, a) { a.onfinish = function () { e.remove(); }; return a; }
+    var stage = add(left, 'dc dc-photo', '', document.getElementById('notice'));
+
+    // 1. Rolling salt bread. The outline is sampled once, so the bread really rests on the ground at every angle (it tumbles instead of spinning in place).
+    var rim = (function () { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), o = [], n = 72; p.setAttribute('d', BODY); var L = p.getTotalLength(); for (var i = 0; i < n; i++) { var q = p.getPointAtLength(L * i / n); o.push([q.x - 60, q.y - 40]); } return o; })();
+    function reach(a) { var s = Math.sin(a), c = Math.cos(a), m = 0; rim.forEach(function (q) { m = Math.max(m, q[0] * s + q[1] * c); }); return m + 2.5; }   // centre-to-ground distance at angle a
+    function roll(dir, small, delay, dur) {
+      dir = dir || 1; delay = delay || 0;
+      var u = U(), w = (small ? 88 : 112) * u, k = w / 120, W = left.clientWidth, ground = 990 * u, pad = w * .75, dist = W + 2 * pad;
+      var N = 110, a = 0, x = 0, st = [[0, 0]], step = Math.PI / 14;
+      while (x < dist) { x += reach(dir * (a + step / 2)) * k * step; a += step; st.push([x, a]); }   // rolling without slipping
+      var hops = [.3 + Math.random() * .1, .66 + Math.random() * .1], hop = 20 * u, fr = [];
+      for (var i = 0, j = 0; i <= N; i++) {
+        var t = i / N, X = t * dist; while (j < st.length - 2 && st[j + 1][0] < X) j++;
+        var A = dir * (st[j][1] + (st[j + 1][1] - st[j][1]) * (X - st[j][0]) / (st[j + 1][0] - st[j][0]));
+        var up = 0; hops.forEach(function (h) { var d = (t - h) / .035; if (d > 0 && d < 1) up = hop * 4 * d * (1 - d); });
+        fr.push({ transform: 'translate(' + ((dir > 0 ? X - pad : W + pad - X) - w / 2).toFixed(1) + 'px,' + (ground - reach(A) * k - up - w / 3).toFixed(1) + 'px) rotate(' + (A * 57.2958).toFixed(1) + 'deg)' });
+      }
+      var o = { duration: dur, delay: delay, fill: 'both' }, sh = box(add(stage, 'dc-shadow'), w * .95, 15 * u), b = box(add(stage, 'dc-bread', bread()), w, w * 2 / 3);
+      function sx(X) { return 'translate(' + ((dir > 0 ? X - pad : W + pad - X) - w * .475).toFixed(1) + 'px,' + (ground - 8 * u).toFixed(1) + 'px)'; }
+      gone(sh, sh.animate([{ transform: sx(0) }, { transform: sx(dist) }], o)); gone(b, b.animate(fr, o));
+      hops.forEach(function (h) {   // a few salt grains shaken off at each hop
+        var X = (dir > 0 ? h * dist - pad : W + pad - h * dist);
+        for (var g = 0; g < 4; g++) {
+          var s = rnd([6, 9]) * u, e = box(add(stage, 'dc-grain', '<svg viewBox="0 0 10 10"><path d="M1.5 3 L6 1 L9 5 L4.5 9 Z" fill="#fffaf0" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/></svg>'), s, s);
+          var x0 = X + rnd([-22, 22]) * u, vx = -dir * rnd([6, 60]) * u, y0 = ground - w * rnd([.4, .62]), arc = 4 * rnd([16, 40]) * u, T = function (f, r) { return 'translate(' + (x0 + vx * f).toFixed(1) + 'px,' + (y0 - arc * f * (1 - f) + (ground - s - y0) * f * f).toFixed(1) + 'px) rotate(' + r + 'deg)'; };
+          gone(e, e.animate([{ transform: T(0, 0), opacity: 0 }, { transform: T(.12, 40), opacity: 1, offset: .08 }, { transform: T(.35, 120), offset: .24 }, { transform: T(.65, 210), offset: .42 }, { transform: T(1, 300), opacity: 1, offset: .6 }, { transform: T(1, 300), opacity: 0 }], { duration: 1500, delay: delay + dur * (h + .008), fill: 'both' }));
+        }
+      });
+      return (delay + dur) / 1000;
+    }
+    var side = 1;
+    api.roll = function (dir, pair) { dir = dir || side; side = -dir; var d = rnd(DECO.roll.dur) * 1000, t = roll(dir, false, 0, d); if (pair) t = roll(dir, true, 1500, d); return t; };   // a pair shares one pace, so they never overlap
+
+    // 2. Snow flurry: a few dozen soft dots that exist only while it snows (transforms only, no canvas).
+    api.snow = function (sec) {
+      sec = sec || rnd(DECO.snow.dur); var u = U(), W = left.clientWidth, H = left.clientHeight, n = Math.round(sec * 2.6), end = 0;
+      for (var i = 0; i < n; i++) {
+        var near = Math.random(), s = (6 + near * 9) * u, fall = 13 - near * 4 + Math.random() * 1.5, at = Math.random() * (sec - 9), x = Math.random() * W * 1.04 - W * .02, f = [], ph = Math.random() * 6.28, amp = (10 + Math.random() * 16) * u, drift = 40 * u;
+        for (var q = 0; q <= 8; q++) f.push({ transform: 'translate(' + (x + drift * q / 8 + amp * Math.sin(ph + q * 1.5)).toFixed(1) + 'px,' + (-s + (H + 2 * s) * q / 8).toFixed(1) + 'px)', easing: 'linear' });
+        var e = box(add(stage, 'dc-flake'), s, s); e.style.opacity = (.5 + near * .4).toFixed(2);
+        gone(e, e.animate(f, { duration: fall * 1000, delay: at * 1000, fill: 'both' })); end = Math.max(end, at + fall);
+      }
+      return end;
+    };
+
+    // 3. A bread peeks out from behind the salt-bread box, looks around and ducks back. The box itself hides the rest of it.
+    var pk = add(right, 'dc dc-peek', bread(true), right.querySelector('.bbox-fill'));
+    api.peek = function () {
+      var u = U(), y = function (v, r) { return 'translateY(' + (-v * u).toFixed(1) + 'px) rotate(' + r + 'deg)'; }, up = 60;
+      pk.style.visibility = 'visible';
+      pk.animate([{ transform: y(0, 0), easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: y(36, -2), offset: .1 }, { transform: y(36, -2), offset: .24, easing: 'cubic-bezier(.3,1.5,.5,1)' }, { transform: y(up, 0), offset: .33 }, { transform: y(up, 0), offset: .4, easing: 'ease-in-out' },
+        { transform: y(up, -7), offset: .48 }, { transform: y(up, -7), offset: .58, easing: 'ease-in-out' }, { transform: y(up, 6), offset: .67 }, { transform: y(up, 6), offset: .8, easing: 'ease-in-out' }, { transform: y(up + 1, 0), offset: .87, easing: 'cubic-bezier(.5,0,.8,.4)' }, { transform: y(0, 0) }], { duration: 6500 }).onfinish = function () { pk.style.visibility = 'hidden'; };
+      return 6.5;
+    };
+
+    // 4. Doodles that draw themselves like the logo, stay a while and fade. Two pairs take turns.
+    var ART = [
+      ['M22 74 C24 100 27 122 36 137 C48 143 70 143 81 137 C89 122 92 99 93 73|M22 74 C42 80 74 80 93 73 C76 67 40 67 22 74|M92 84 C110 79 115 96 107 108 C101 116 92 119 87 118|M40 54 C32 45 48 38 40 27 C36 20 40 14 44 11|M60 52 C52 42 69 34 60 22 C56 15 60 8 65 5|M79 55 C72 46 87 39 80 29 C77 23 80 17 84 15',
+       'M34 146 C44 112 54 76 60 22|M60 22 C52 14 55 5 63 1 C70 8 69 16 60 22|M57 47 C44 43 38 33 40 23 C52 26 59 35 57 47|M58 46 C62 34 71 28 81 29 C80 40 71 47 58 46|M53 70 C40 67 33 57 35 46 C47 49 55 58 53 70|M54 69 C58 57 67 51 77 52 C76 63 67 70 54 69|M48 93 C35 90 28 80 30 69 C42 72 50 81 48 93|M49 92 C53 80 62 74 72 75 C71 86 62 93 49 92'],
+      ['M34 62 C30 88 27 112 26 134 C42 144 74 144 90 134 C89 111 86 87 82 62|M32 62 C31 42 42 30 58 30 C74 30 85 42 84 62 C70 67 46 67 32 62|M48 43 l.5 .5|M58 40 l.5 .5|M68 43 l.5 .5|M53 51 l.5 .5|M63 51 l.5 .5|M47 96 C48 86 68 84 68 93 C68 103 47 101 47 112 C48 122 68 121 69 111',
+       'M22 62 C14 42 30 18 52 17 C72 18 78 42 64 60 C52 76 30 78 22 62|M29 66 C44 58 36 40 57 20|M50 118 C45 100 60 82 78 83 C94 86 98 106 86 121 C75 134 56 134 50 118|M57 124 C70 114 64 100 82 86']
+    ].map(function (pair) { return pair.map(function (d, i) { return add(right, 'dc dc-doodle ' + (i ? 'dc-right' : 'dc-left'), '<svg viewBox="0 0 ' + (i ? 100 : 118) + ' 150">' + d.split('|').map(function (p) { return '<path pathLength="1" d="' + p + '"/>'; }).join('') + '</svg>'); }); });
+    var turn = 0;
+    api.doodle = function (hold) {
+      hold = hold || DECO.doodle.hold; var pair = ART[turn++ % ART.length], total = 0;
+      pair.forEach(function (e, i) {
+        var t = i * 500; e.style.visibility = 'visible';
+        [].forEach.call(e.querySelectorAll('path'), function (p) {
+          var len = p.getTotalLength(), d = Math.max(90, len * 5.5);
+          p.style.strokeDasharray = '1 2'; p.style.opacity = '';
+          p.animate([{ strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: .97, opacity: 1, offset: .03 }, { strokeDashoffset: 0, opacity: 1 }], { duration: d, delay: t, fill: 'backwards', easing: 'ease-in-out' }); t += d * .82;
+        });
+        e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, delay: t + hold * 1000, fill: 'backwards' }).onfinish = function () { e.style.visibility = 'hidden'; };
+        total = Math.max(total, t / 1000 + hold + 1.2);
+      });
+      return total;
+    };
+
+    // Timers: one per element; a turn is skipped while the page is hidden.
+    function loop(run, first, wait) { setTimeout(function again() { var t = document.hidden ? 0 : run(); setTimeout(again, (t + wait()) * 1000); }, first * 1000); }
+    if (DECO.roll.on) loop(function () { return api.roll(0, Math.random() < DECO.roll.pair); }, quick ? 1 : DECO.roll.first, function () { return rnd(DECO.roll.every) - 10; });
+    if (DECO.snow.on) loop(function () { return DECO.snow.months.indexOf(new Date().getMonth() + 1) < 0 ? 0 : api.snow(); }, quick ? 1 : DECO.snow.first, function () { return rnd(DECO.snow.every); });
+    if (DECO.peek.on) loop(api.peek, quick ? 3 : DECO.peek.first, function () { return rnd(DECO.peek.every); });
+    if (DECO.doodle.on) loop(function () { return api.doodle(); }, quick ? 1 : DECO.doodle.first, function () { return DECO.doodle.gap; });
+    return api;
+  })();
+  // DECO END
 </script>
 
 </body>
